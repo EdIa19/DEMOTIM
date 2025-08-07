@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Timbal Paylab</title>
+  <link rel="icon" href="Tienda.jpg" type="image/jpeg" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+
+  <style>
+     body {
+      font-family: 'Poppins', sans-serif;
+      background: #f4f8fc;
+      color: #003366;
+    }
+
+    h1, h4 {
+      font-weight: 600;
+      color: #004080;
+    }
+
+    .category-container {
+      margin: 10px;
+      text-align: center;
+      width: 200px;
+      cursor: pointer;
+    }
+
+    .category-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      transition: transform 0.3s ease;
+    }
+
+    .category-container:hover .category-img {
+      transform: scale(1.05);
+    }
+
+    .category-name {
+      margin-top: 10px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    .product-card {
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      transition: transform 0.3s ease;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .cart-toggle-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 24px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      z-index: 1100;
+      cursor: pointer;
+    }
+
+    .cart {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      height: 100vh;
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+      z-index: 1050;
+      transition: right 0.3s ease-in-out;
+    }
+
+    .cart.show {
+      right: 0;
+    }
+
+    .cart h4 {
+      margin-bottom: 15px;
+    }
+
+    .form-control, .form-select {
+      font-size: 0.95rem;
+    }
+
+    #subfilters button {
+      font-size: 0.9rem;
+      margin: 0 4px 8px 4px;
+    }
+
+    #transferencia-info {
+      background: #e9ecef;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    #cash-input {
+      margin-top: 10px;
+    }
+
+    #cart-items li {
+      margin-bottom: 12px;
+    }
+
+    #cart-items button {
+      margin-right: 6px;
+      margin-top: 6px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      background-color: #28a745;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease-in-out;
+      z-index: 1200;
+    }
+
+    #toast.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+      .btn-agregar {
+    background-color: #007bff;
+    color: white;
+  }
+  .btn-eliminar {
+    background-color: #ca67b1;
+    color: rgb(255, 255, 255);
+  }
+  .btn-vaciar {
+    background-color: #dc3545;
+    color: white;
+  }
+
+  @media (max-width: 576px) {
+  .category-container {
+    width: 130px;
+  }
+
+  .category-img {
+    height: 100px;
+  }
+
+  .category-name {
+    font-size: 0.85rem;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="container my-4">
+    <h1 class="text-center mb-2">Timbal Paylab</h1>
+    <p class="text-center text-secondary">Explora el menú y haz tu pedido fácil y rápido 🛒</p>
+
+    <!-- Selector de sucursal y entrega -->
+    <div class="row g-3 justify-content-center mb-4">
+      <div class="col-md-5">
+        <label for="sucursal" class="form-label">Sucursal:</label>
+        <select id="sucursal" class="form-select">
+          <option selected disabled>Selecciona sucursal</option>
+          <option value="Salitreria">Salitreria</option>
+          <option value="El Cooperativo">El Cooperativo</option>
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label for="tipo-entrega" class="form-label">Tipo de entrega:</label>
+        <select id="tipo-entrega" class="form-select">
+          <option selected disabled>Selecciona entrega</option>
+          <option value="tienda">Recoger en tienda</option>
+          <option value="domicilio">Envío a domicilio</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Mensaje dinámico -->
+    <div id="mensaje-entrega" class="alert alert-primary text-center" role="alert">
+      Selecciona una sucursal y tipo de entrega para mostrar el menú
+    </div>
+
+    <!-- Mapa -->
+    <div id="mapa-direccion" style="display:none">
+      <iframe
+        id="iframe-mapa"
+        width="100%"
+        height="300"
+        style="border:0; border-radius:12px"
+        allowfullscreen
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
+
+    <!-- Aquí se insertará el botón de mostrar/ocultar menú dinámicamente -->
+
+    <!-- Categorías -->
+    <div id="categories" class="d-flex flex-wrap justify-content-center mt-4" style="display:none"></div>
+
+    <!-- Subfiltros -->
+    <div id="subfilters" class="d-flex flex-wrap justify-content-center mt-3 mb-3" style="display:none"></div>
+
+    <!-- Productos -->
+    <div id="products" class="row"></div>
+  </div>
+
+  <!-- Botón carrito flotante -->
+  <button class="cart-toggle-btn" onclick="toggleCart()">🛒</button>
+
+  <!-- Carrito -->
+  <div id="cart" class="cart" aria-label="Carrito de compras">
+    <h4>Carrito</h4>
+    <ul id="cart-items" class="list-unstyled"></ul>
+    <p>
+      <strong>Total:</strong> $<span id="cart-total">0</span>
+    </p>
+
+    <!-- Método de pago -->
+    <label for="payment-method" class="form-label">Método de pago:</label>
+    <select id="payment-method" class="form-select">
+      <option selected disabled value="">Selecciona método de pago</option>
+      <option value="efectivo">Efectivo</option>
+      <option value="transferencia">Transferencia bancaria</option>
+    </select>
+
+    <!-- Efectivo -->
+    <div id="cash-input" style="display:none;">
+      <label for="cash-given" class="form-label mt-3">¿Con cuánto pagas? (Efectivo)</label>
+      <input type="number" min="0" step="0.01" id="cash-given" class="form-control" placeholder="Ingresa monto entregado" />
+      <small>Cambio: $<span id="change">0</span></small>
+    </div>
+
+    <!-- Info Transferencia -->
+    <div id="transferencia-info" class="mb-2" style="display: none;">
+      <label for="numero-transferencia">💳 Cuenta para transferencia:</label>
+      <div class="d-flex">
+        <input id="numero-transferencia" class="form-control" value="012 180 01534694099 2" readonly />
+        <button onclick="copiarTransferencia()" class="btn btn-outline-primary ms-2">Copiar</button>
+      </div>
+      <div class="transferencia-instrucciones mt-2">
+        ⚠️ <strong>Importante:</strong><br />
+        📎 Adjunta tu comprobante al chat de WhatsApp después de enviar tu pedido.<br />
+        ✍️ En el concepto de la transferencia, coloca tu nombre.
+      </div>
+    </div>
+
+    <button id="send-order" class="btn btn-success mt-3 w-100" type="button">
+      Enviar pedido por WhatsApp
+    </button>
+
+    <hr />
+
+    <!-- Datos cliente -->
+    <label for="nombre" class="form-label">Nombre:</label>
+    <input type="text" id="nombre" class="form-control" placeholder="Tu nombre" />
+    <label for="apellido" class="form-label mt-2">Apellido:</label>
+    <input type="text" id="apellido" class="form-control" placeholder="Tu apellido" />
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="alert" aria-live="assertive" aria-atomic="true"></div>
+</body>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+  <script>
+  // Tu configuración de Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyBkRkkeQB7jXnHu7Kn7wKBHoty1Ol2BFn4",
+  authDomain: "pru-viki-tacos.firebaseapp.com",
+  projectId: "pru-viki-tacos",
+  storageBucket: "pru-viki-tacos.firebasestorage.app",
+  messagingSenderId: "1017400139609",
+  appId: "1:1017400139609:web:4e979c7d1f9b1ff377b648"
+};
+
+// Inicializar Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// Autenticación anónima
+firebase.auth().signInAnonymously()
+  .then(() => {
+    console.log("✅ Autenticado anónimamente");
+
+    // Aquí puedes cargar productos y continuar flujo
+    loadProductsFromFirestore().then(() => {
+      renderCart();
+      updateMensajeEntrega();
+    });
+  })
+  .catch((error) => {
+    console.error("❌ Error al autenticar anónimamente:", error);
+    alert("Hubo un error al iniciar. Intenta recargar la página.");
+  });
+
+// Variables globales
+let allProducts = [];
+
+
+
+function mapCategoriaToPrincipal(categoria) {
+  const bebidasKeys = ["bebidas_ice", "bebidas_hot", "frappe"];
+  if (bebidasKeys.includes(categoria)) return "bebidas";
+  return categoria;
+}
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let currentSucursal = "";
+    let currentTipoEntrega = "";
+
+    // Mapas para sucursales con URLs de mapas embebidos
+    const direccionesMapas = {
+      Salitreria:
+        "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3761.2931098674653!2d-98.88712512404975!3d19.486021338971305!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85d1e72ab8448469%3A0xfff24ca476b0b2f0!2sTimbal%20PayLab!5e0!3m2!1ses-419!2smx!4v1753744810604!5m2!1ses-419!2smx",
+      "El Cooperativo":
+        "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3761.0580606989!2d-98.89423641416192!3d19.496137691728674!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85d1e7e6bfaa87c3%3A0xa0ba7c4603a6578b!2sTimbal%20PayLab!5e0!3m2!1ses-419!2smx!4v1753744774685!5m2!1ses-419!2smx",
+    };
+
+   
+    const sucursalSelect = document.getElementById("sucursal");
+    const tipoEntregaSelect = document.getElementById("tipo-entrega");
+    const mensajeEntrega = document.getElementById("mensaje-entrega");
+    const mapaDireccion = document.getElementById("mapa-direccion");
+    const iframeMapa = document.getElementById("iframe-mapa");
+    const categoriesContainer = document.getElementById("categories");
+    const subfiltersContainer = document.getElementById("subfilters");
+    const productsContainer = document.getElementById("products");
+    const cartItems = document.getElementById("cart-items");
+    const cartTotal = document.getElementById("cart-total");
+    const paymentMethodSelect = document.getElementById("payment-method");
+    const transferenciaInfo = document.getElementById("transferencia-info");
+    const cashInputDiv = document.getElementById("cash-input");
+    const cashGivenInput = document.getElementById("cash-given");
+    const changeSpan = document.getElementById("change");
+    const nombreInput = document.getElementById("nombre");
+    const apellidoInput = document.getElementById("apellido");
+    const sendOrderBtn = document.getElementById("send-order");
+    const numeroTransferenciaInput = document.getElementById("numero-transferencia");
+
+    // --- Funciones ---
+
+    // Cargar productos desde Firestore
+    async function loadProductsFromFirestore() {
+      try {
+        const querySnapshot = await db.collection("productos").get();
+        allProducts = [];
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          // Suponiendo estructura Firestore:
+          // { nombre, categoria, sucursal, descripcion, precios_adicionales: { tamaño: {precio, stock} } }
+          allProducts.push({
+            id: doc.id,
+            nombre: data.nombre,
+            categoria: data.categoria,
+             subcategoria: data.subcategoria || "",
+            sucursal: data.sucursal,
+            descripcion: data.descripcion || "",
+            precios_adicionales: data.precios_adicionales || {},
+          });
+        });
+      } catch (error) {
+        console.error("Error cargando productos:", error);
+        alert("No se pudieron cargar los productos. Intenta recargar la página.");
+      }
+    }
+    function updateMensajeEntrega() {
+  if (!currentSucursal || !currentTipoEntrega) {
+    mensajeEntrega.textContent =
+      "Selecciona una sucursal y tipo de entrega para mostrar el menú";
+    mapaDireccion.style.display = "none";
+    categoriesContainer.style.display = "none";
+    subfiltersContainer.style.display = "none";
+    productsContainer.innerHTML = "";
+    return;
+  }
+
+  if (currentTipoEntrega === "domicilio") {
+    mensajeEntrega.innerHTML = `
+      Por favor, adjunta tu ubicación por WhatsApp para realizar la entrega.<br>
+      <span style="color: #007bff; font-weight: bold;">🔹 Da click a uno de los menús para conocer los productos.</span><br>
+      <span style="color: #007bff; font-weight: bold;">🔽 Después de dar click, desliza hacia abajo para ver el menú 🔽</span>
+    `;
+    mapaDireccion.style.display = "none";
+  } else {
+    mensajeEntrega.innerHTML = `
+      Recogerás en tienda. Aquí está la dirección:<br>
+      <span style="color: #007bff; font-weight: bold;">🔹 Da click a uno de los menús para conocer los productos.</span><br>
+      <span style="color: #007bff; font-weight: bold;">🔽 Después de dar click, desliza hacia abajo para ver el menú 🔽</span>
+    `;
+    iframeMapa.src = direccionesMapas[currentSucursal];
+    mapaDireccion.style.display = "block";
+  }
+}
+
+function mapCategoriaToPrincipal(categoria) {
+  const bebidasKeys = ["bebidas_ice", "bebidas_hot", "frappe"];
+  if (bebidasKeys.includes(categoria)) return "bebidas";
+  return categoria;
+}
+
+function renderCategories() {
+  categoriesContainer.innerHTML = "";
+
+  const categoryImages = {
+    timbales: "timbales.jpg",
+    bebidas: "bebidas.jpg",
+    horneados: "horneado.jpg",
+  };
+
+  const categoriasAgrupadas = {
+    timbales: [],
+    bebidas: [],
+    horneados: [],
+  };
+
+  // Agrupar productos por categoría principal
+  allProducts.forEach((p) => {
+    if (p.sucursal === currentSucursal) {
+      const cat = mapCategoriaToPrincipal(p.categoria);
+      if (categoriasAgrupadas[cat]) {
+        categoriasAgrupadas[cat].push(p);
+      }
+    }
+  });
+
+  // Renderizar categorías que tienen productos
+  Object.keys(categoriasAgrupadas).forEach((catKey) => {
+    const productos = categoriasAgrupadas[catKey];
+    if (productos.length === 0) return;
+
+    const div = document.createElement("div");
+    div.className = "category-container";
+    div.innerHTML = `
+      <img class="category-img" src="img/${categoryImages[catKey]}" alt="${catKey}" />
+      <div class="category-name">${catKey}</div>
+    `;
+    div.onclick = () => filterByCategory(catKey);
+    categoriesContainer.appendChild(div);
+  });
+
+  // Mostrar contenedores
+  categoriesContainer.style.display = "flex";
+  subfiltersContainer.style.display = "none";
+  productsContainer.innerHTML = "";
+}
+
+
+  function filterByCategory(catKey) {
+  const filtered = allProducts.filter(
+    (p) => p.categoria === catKey && p.sucursal === currentSucursal
+  );
+  renderProducts(filtered);
+  renderSubfilters(catKey, filtered);
+}
+
+   function renderSubfilters(catKey, filteredProducts) {
+  const subfiltersMap = {
+    timbales: ["frutal", "dulce", "especial"],
+    bebidas: ["hot", "ice", "frappe"],
+    horneados: ["waflizza", "wafle", "GALLETON"],
+  };
+
+  // Si no hay subfiltros definidos para la categoría, ocultamos el contenedor
+  if (!subfiltersMap[catKey]) {
+    subfiltersContainer.style.display = "none";
+    return;
+  }
+
+  // 🧹 Limpiar subfiltros anteriores (evita acumulación de botones)
+  subfiltersContainer.innerHTML = "";
+
+  // Crear botones de subcategoría
+  subfiltersMap[catKey].forEach((sub) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-outline-primary m-1";
+    btn.textContent = sub;
+    btn.onclick = () => {
+    const subfiltered = filteredProducts.filter(
+  (p) => (p.subcategoria || "").toLowerCase().includes(sub.toLowerCase())
+);
+
+      renderProducts(subfiltered);
+    };
+    subfiltersContainer.appendChild(btn);
+  });
+
+  // Botón para mostrar todos
+  const btnTodos = document.createElement("button");
+  btnTodos.type = "button";
+  btnTodos.className = "btn btn-secondary m-1";
+  btnTodos.textContent = "Todos";
+  btnTodos.onclick = () => renderProducts(filteredProducts);
+  subfiltersContainer.appendChild(btnTodos);
+
+  // Mostrar contenedor
+  subfiltersContainer.style.display = "flex";
+}
+
+
+
+    
+
+
+    function renderProducts(products) {
+      if (products.length === 0) {
+        productsContainer.innerHTML =
+          `<p class="text-center text-muted">No hay productos para mostrar</p>`;
+        return;
+      }
+
+      productsContainer.innerHTML = "";
+      products.forEach((p) => {
+        const optionsHTML = Object.entries(p.precios_adicionales)
+  .map(([key, val]) => {
+    const disabledAttr = val.stock <= 0 ? "disabled" : "";
+    return `<option value="${key}" data-precio="${val.precio}" data-stock="${val.stock}" ${disabledAttr}>
+      ${key} - $${val.precio} ${val.stock <= 0 ? "(Agotado)" : `(Stock: ${val.stock})`}
+    </option>`;
+  })
+  .join("");
+
+
+        const col = document.createElement("div");
+        col.className = "col-md-4";
+        col.innerHTML = `
+          <div class="product-card">
+            <h5>${p.nombre}</h5>
+            <p>${p.descripcion || ""}</p>
+            <select class="form-select form-select-sm mb-2" aria-label="Selecciona presentación">
+              ${optionsHTML}
+            </select>
+            <button class="btn btn-primary btn-sm w-100">Agregar al carrito</button>
+          </div>
+        `;
+
+        const select = col.querySelector("select");
+        const btn = col.querySelector("button");
+
+        btn.onclick = () => {
+          const selectedOption = select.options[select.selectedIndex];
+          const tamaño = selectedOption.value;
+          const precio = Number(selectedOption.dataset.precio);
+          const stock = Number(selectedOption.dataset.stock);
+
+          if (stock <= 0) {
+            alert("No hay stock disponible para esta opción.");
+            return;
+          }
+
+          addToCart({
+            id: p.id + "-" + tamaño,
+            nombre: p.nombre + " (" + tamaño + ")",
+            precio,
+            cantidad: 1,
+            maxStock: stock,
+          });
+        };
+
+        productsContainer.appendChild(col);
+      });
+    }
+
+    function addToCart(product) {
+      const index = cart.findIndex((item) => item.id === product.id);
+      if (index !== -1) {
+        if (cart[index].cantidad < product.maxStock) {
+          cart[index].cantidad++;
+        } else {
+          alert("Has alcanzado el límite de stock para este producto.");
+          return;
+        }
+      } else {
+        cart.push(product);
+      }
+      saveCart();
+      renderCart();
+      showToast("Producto agregado al carrito ✅");
+    }
+    function clearCart() {
+  cart = [];
+  saveCart();
+  renderCart();
+}
+
+
+    function renderCart() {
+      cartItems.innerHTML = "";
+      if (cart.length === 0) {
+        cartItems.innerHTML = "<li>Tu carrito está vacío.</li>";
+        cartTotal.textContent = "0";
+        return;
+      }
+
+      let total = 0;
+
+     
+
+       cart.forEach((item, idx) => {
+        const li = document.createElement("li");
+      li.innerHTML = `
+  <div><strong>${item.nombre}</strong></div>
+  <div>Precio: $${item.precio.toFixed(2)}</div>
+  <div><span class="fw-bold">Cantidad:</span> ${item.cantidad}</div>
+  <div class="mt-1 d-flex gap-1 flex-wrap">
+    <button class="btn btn-sm btn-agregar" aria-label="Aumentar cantidad" data-idx="${idx}" data-action="increase">agregar</button>
+    <button class="btn btn-sm btn-eliminar" aria-label="Disminuir cantidad" data-idx="${idx}" data-action="decrease">quitar</button>
+    <button class="btn btn-sm btn-vaciar" aria-label="Eliminar producto" data-idx="${idx}" data-action="remove">borrar</button>
+  </div>
+  <hr/>
+`;
+
+        cartItems.appendChild(li);
+
+        total += item.precio * item.cantidad;
+      });
+
+      cartTotal.textContent = total.toFixed(2);
+
+      // Botones cantidad y eliminar
+      cartItems.querySelectorAll("button").forEach((btn) => {
+        btn.onclick = (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const action = e.target.dataset.action;
+          if (action === "increase") {
+            if (cart[idx].cantidad < cart[idx].maxStock) {
+              cart[idx].cantidad++;
+            } else {
+              alert("No hay más stock disponible para este producto.");
+            }
+          } else if (action === "decrease") {
+            if (cart[idx].cantidad > 1) {
+              cart[idx].cantidad--;
+            } else {
+              // eliminar si llega a 0
+              cart.splice(idx, 1);
+            }
+          } else if (action === "remove") {
+            cart.splice(idx, 1);
+          }
+          saveCart();
+          renderCart();
+        };
+      });
+    }
+
+    function saveCart() {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function toggleCart() {
+      const cartDiv = document.getElementById("cart");
+      cartDiv.classList.toggle("show");
+    }
+
+    // Toast
+    const toast = document.getElementById("toast");
+    let toastTimeout;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.className = "toast show";
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.className = "toast";
+      }, 3000);
+    }
+
+    // Métodos de pago
+    paymentMethodSelect.addEventListener("change", () => {
+      if (paymentMethodSelect.value === "efectivo") {
+        cashInputDiv.style.display = "block";
+        transferenciaInfo.style.display = "none";
+      } else if (paymentMethodSelect.value === "transferencia") {
+        transferenciaInfo.style.display = "block";
+        cashInputDiv.style.display = "none";
+      } else {
+        transferenciaInfo.style.display = "none";
+        cashInputDiv.style.display = "none";
+      }
+    });
+
+    cashGivenInput.addEventListener("input", () => {
+      const dado = parseFloat(cashGivenInput.value);
+      const total = parseFloat(cartTotal.textContent);
+      if (isNaN(dado) || dado < total) {
+        changeSpan.textContent = "0";
+      } else {
+        changeSpan.textContent = (dado - total).toFixed(2);
+      }
+    });
+
+    function copiarTransferencia() {
+  const texto = "012 180 01534694099 2";
+  navigator.clipboard.writeText(texto).then(() => {
+    alert("Número de cuenta copiado");
+  });
+}
+window.copiarTransferencia = copiarTransferencia;
+
+// Enviar pedido por WhatsApp
+sendOrderBtn.onclick = async () => {
+  if (cart.length === 0) {
+    alert("El carrito está vacío.");
+    return;
+  }
+
+  if (!nombreInput.value.trim() || !apellidoInput.value.trim()) {
+    alert("Por favor ingresa tu nombre y apellido.");
+    return;
+  }
+
+  if (!paymentMethodSelect.value) {
+    alert("Por favor selecciona un método de pago.");
+    return;
+  }
+
+  if (
+    paymentMethodSelect.value === "efectivo" &&
+    (cashGivenInput.value.trim() === "" ||
+      parseFloat(cashGivenInput.value) < parseFloat(cartTotal.textContent))
+  ) {
+    alert("Ingresa un monto válido para el pago en efectivo.");
+    return;
+  }
+
+  const nombre = nombreInput.value.trim();
+  const apellido = apellidoInput.value.trim();
+
+  let mensaje = `Hola Timbal Paylab, quiero hacer un pedido:%0A%0ASucursal: ${currentSucursal}%0ATipo de entrega: ${currentTipoEntrega}%0A%0AProductos:%0A`;
+
+  cart.forEach((item) => {
+    mensaje += `- ${item.nombre} x${item.cantidad} = $${(
+      item.precio * item.cantidad
+    ).toFixed(2)}%0A`;
+  });
+
+  mensaje += `%0ATotal: $${cartTotal.textContent}%0A%0ACliente: ${nombre} ${apellido}%0AMétodo de pago: ${
+    paymentMethodSelect.value === "efectivo"
+      ? "Efectivo"
+      : "Transferencia bancaria"
+  }%0A`;
+
+  if (paymentMethodSelect.value === "efectivo") {
+    const dado = parseFloat(cashGivenInput.value).toFixed(2);
+    const cambio = (dado - parseFloat(cartTotal.textContent)).toFixed(2);
+    mensaje += `Monto entregado: $${dado}%0ACambio esperado: $${cambio}%0A`;
+  } else if (paymentMethodSelect.value === "transferencia") {
+    mensaje += `Número de cuenta para transferencia: ${numeroTransferenciaInput.value}%0A`;
+  }
+
+  const whatsappNumber = "525525338668";
+  const url = `https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${mensaje}`;
+
+  try {
+    await descontarStock();
+    resetTodo(); // ← Nueva función para limpiar y mostrar mensaje
+    window.location.href = url;
+  } catch (error) {
+    alert("Hubo un problema al procesar tu pedido. Intenta de nuevo.");
+    console.error("Error al descontar stock:", error);
+  }
+};
+
+// ✅ NUEVA FUNCIÓN QUE LIMPIA TODO Y MUESTRA MENSAJE
+function resetTodo() {
+  clearCart();
+
+  const nombreEl = document.getElementById("nombre");
+  if (nombreEl) nombreEl.value = "";
+
+  const apellidoEl = document.getElementById("apellido");
+  if (apellidoEl) apellidoEl.value = "";
+
+  const metodoPagoEl = document.getElementById("payment-method");
+  if (metodoPagoEl) metodoPagoEl.selectedIndex = 0;
+
+  const cashGivenEl = document.getElementById("cash-given");
+  if (cashGivenEl) cashGivenEl.value = "";
+
+  const numeroTransferenciaEl = document.getElementById("numero-transferencia");
+  if (numeroTransferenciaEl) numeroTransferenciaEl.value = "";
+
+  showToast("¡Gracias por tu pedido! Redirigiendo a WhatsApp...");
+}
+
+
+// Eventos selección sucursal y tipo entrega
+sucursalSelect.addEventListener("change", () => {
+  currentSucursal = sucursalSelect.value;
+  tryShowMenu();
+});
+
+tipoEntregaSelect.addEventListener("change", () => {
+  currentTipoEntrega = tipoEntregaSelect.value;
+  tryShowMenu();
+});
+
+function tryShowMenu() {
+  updateMensajeEntrega();
+
+  if (currentSucursal && currentTipoEntrega) {
+    renderCategories();
+  } else {
+    categoriesContainer.style.display = "none";
+    subfiltersContainer.style.display = "none";
+    productsContainer.innerHTML = "";
+  }
+}
+
+// Al cargar la página
+window.onload = async () => {
+  await loadProductsFromFirestore();
+  renderCart();
+  updateMensajeEntrega();
+};
+
+// 🔽 FUNCIÓN PARA DESCONTAR STOCK
+async function descontarStock() {
+  for (const item of cart) {
+    const [productId, tamaño] = item.id.split("-");
+    const productoRef = db.collection("productos").doc(productId);
+    const productoSnap = await productoRef.get();
+
+    if (productoSnap.exists) {
+      const data = productoSnap.data();
+      const precios = data.precios_adicionales || {};
+
+      if (precios[tamaño] && typeof precios[tamaño].stock === "number") {
+        const nuevoStock = Math.max(0, precios[tamaño].stock - item.cantidad);
+        precios[tamaño].stock = nuevoStock;
+
+        await productoRef.update({
+          precios_adicionales: precios,
+        });
+      }
+    }
+  }
+}
+
+    
+
+  </script>
+</body>
+</html>
